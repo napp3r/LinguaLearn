@@ -1,0 +1,36 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/login"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Create Account</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="register-container">
+    <ion-item>
+      <ion-input label="Name" labelPlacement="floating" [(ngModel)]="name" placeholder="Your name"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-input label="Email" labelPlacement="floating" type="email" [(ngModel)]="email" placeholder="your@email.com"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-input label="Password" labelPlacement="floating" type="password" [(ngModel)]="password" placeholder="Min 6 characters"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-input label="Confirm Password" labelPlacement="floating" type="password" [(ngModel)]="confirmPassword" placeholder="Repeat password"></ion-input>
+    </ion-item>
+
+    <ion-text color="danger" *ngIf="error">
+      <p class="error-text">{{ error }}</p>
+    </ion-text>
+
+    <ion-button expand="block" (click)="register()" class="register-btn">
+      Sign Up
+    </ion-button>
+  </div>
+</ion-content>

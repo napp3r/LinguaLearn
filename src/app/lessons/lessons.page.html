@@ -1,0 +1,60 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>LinguaLearn</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <!-- Stats Bar -->
+  <div class="stats-bar" *ngIf="user">
+    <div class="stat">
+      <ion-icon name="flame-outline" color="warning"></ion-icon>
+      <span>{{ user.streak }} days</span>
+    </div>
+    <div class="stat">
+      <ion-icon name="star-outline" color="primary"></ion-icon>
+      <span>{{ user.xp }} XP</span>
+    </div>
+    <div class="stat">
+      <ion-icon name="trophy-outline" color="tertiary"></ion-icon>
+      <span>{{ user.level }}</span>
+    </div>
+  </div>
+
+  <!-- Daily Goal -->
+  <ion-card class="daily-card" *ngIf="user">
+    <ion-card-content>
+      <div class="daily-header">
+        <span>Daily Goal</span>
+        <span>{{ user.dailyProgress }}/{{ user.dailyGoal }} XP</span>
+      </div>
+      <ion-progress-bar [value]="dailyProgress / 100" color="success"></ion-progress-bar>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Lessons by Level -->
+  <div *ngFor="let level of levels">
+    <div *ngIf="getLessonsByLevel(level).length > 0">
+      <h2 class="level-header">
+        <ion-badge [color]="level === 'A1' ? 'success' : level === 'A2' ? 'primary' : level === 'B1' ? 'warning' : 'danger'">
+          {{ level }}
+        </ion-badge>
+      </h2>
+
+      <ion-card *ngFor="let lesson of getLessonsByLevel(level)"
+                (click)="openLesson(lesson.id)"
+                button
+                [class.completed]="isCompleted(lesson.id)">
+        <ion-card-header>
+          <ion-card-subtitle>{{ lesson.topic }} &middot; +{{ lesson.xpReward }} XP</ion-card-subtitle>
+          <ion-card-title>{{ lesson.title }}</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <p>{{ lesson.description }}</p>
+          <p class="title-ru">{{ lesson.titleRu }}</p>
+        </ion-card-content>
+        <ion-icon name="checkmark-circle" class="done-icon" *ngIf="isCompleted(lesson.id)" color="success"></ion-icon>
+      </ion-card>
+    </div>
+  </div>
+</ion-content>

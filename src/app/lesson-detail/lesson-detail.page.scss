@@ -1,0 +1,114 @@
+.lesson-progress {
+  height: 6px;
+  border-radius: 3px;
+}
+
+.progress-text {
+  text-align: center;
+  font-size: 13px;
+  color: var(--ion-color-medium);
+  margin: 8px 0 16px;
+}
+
+.exercise-container {
+  max-width: 600px;
+  margin: 0 auto;
+
+  .question {
+    font-size: 20px;
+    line-height: 1.4;
+    margin-bottom: 20px;
+  }
+
+  .option-btn {
+    margin-bottom: 10px;
+    --border-radius: 12px;
+    text-transform: none;
+    font-size: 15px;
+    min-height: 48px;
+    white-space: normal;
+  }
+
+  .input-area {
+    margin-bottom: 16px;
+
+    ion-item {
+      --background: transparent;
+    }
+  }
+
+  .feedback {
+    padding: 16px;
+    border-radius: 12px;
+    margin: 16px 0;
+
+    &.correct {
+      background: rgba(45, 211, 111, 0.1);
+      color: var(--ion-color-success-shade);
+
+      ion-icon { color: var(--ion-color-success); }
+    }
+
+    &.wrong {
+      background: rgba(235, 68, 90, 0.1);
+      color: var(--ion-color-danger-shade);
+
+      ion-icon { color: var(--ion-color-danger); }
+    }
+
+    ion-icon {
+      font-size: 28px;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+
+    p {
+      margin: 8px 0 0;
+      font-size: 14px;
+    }
+
+    .correct-answer {
+      margin-top: 8px;
+    }
+  }
+}
+
+.finish-screen {
+  text-align: center;
+  max-width: 500px;
+  margin: 0 auto;
+  padding-top: 20px;
+
+  .trophy-icon {
+    font-size: 72px;
+  }
+
+  h2 {
+    font-size: 24px;
+    margin: 12px 0 8px;
+  }
+
+  .score {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .xp-earned {
+    font-size: 16px;
+    color: var(--ion-color-primary);
+    font-weight: 600;
+  }
+
+  .words-section {
+    text-align: left;
+    margin: 24px 0;
+
+    h3 {
+      margin-bottom: 8px;
+    }
+  }
+
+  .back-btn {
+    margin-top: 16px;
+  }
+}

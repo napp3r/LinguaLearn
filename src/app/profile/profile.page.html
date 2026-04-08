@@ -1,0 +1,60 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Profile</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding" *ngIf="user">
+  <div class="profile-container">
+    <!-- User Info -->
+    <div class="user-card">
+      <ion-avatar>
+        <div class="avatar-placeholder">{{ user.name.charAt(0).toUpperCase() }}</div>
+      </ion-avatar>
+      <h2>{{ user.name }}</h2>
+      <p>{{ user.email }}</p>
+      <ion-badge color="primary">{{ user.level }}</ion-badge>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+      <div class="stat-item">
+        <ion-icon name="flame" color="warning"></ion-icon>
+        <span class="stat-value">{{ user.streak }}</span>
+        <span class="stat-label">Day Streak</span>
+      </div>
+      <div class="stat-item">
+        <ion-icon name="star" color="primary"></ion-icon>
+        <span class="stat-value">{{ user.xp }}</span>
+        <span class="stat-label">Total XP</span>
+      </div>
+      <div class="stat-item">
+        <ion-icon name="book" color="tertiary"></ion-icon>
+        <span class="stat-value">{{ user.lessonsCompleted }}</span>
+        <span class="stat-label">Lessons</span>
+      </div>
+      <div class="stat-item">
+        <ion-icon name="language" color="success"></ion-icon>
+        <span class="stat-value">{{ user.wordsLearned }}</span>
+        <span class="stat-label">Words</span>
+      </div>
+    </div>
+
+    <!-- Achievements -->
+    <h3>Achievements</h3>
+    <div class="achievements-grid">
+      <div *ngFor="let key of achievementKeys"
+           class="achievement"
+           [class.unlocked]="hasAchievement(key)">
+        <ion-icon [name]="achievementLabels[key].icon"></ion-icon>
+        <span>{{ achievementLabels[key].title }}</span>
+      </div>
+    </div>
+
+    <!-- Logout -->
+    <ion-button expand="block" color="medium" fill="outline" (click)="logout()" class="logout-btn">
+      <ion-icon name="log-out-outline" slot="start"></ion-icon>
+      Log Out
+    </ion-button>
+  </div>
+</ion-content>

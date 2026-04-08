@@ -1,0 +1,49 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Flashcards</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="flashcard-container" *ngIf="!finished && card">
+    <ion-progress-bar [value]="progress" color="primary" class="fc-progress"></ion-progress-bar>
+    <p class="progress-label">{{ currentIndex + 1 }} / {{ words.length }}</p>
+
+    <div class="card" [class.flipped]="flipped" (click)="flip()">
+      <div class="card-inner">
+        <div class="card-front">
+          <span class="card-word">{{ card.english }}</span>
+          <span class="tap-hint">Tap to reveal</span>
+        </div>
+        <div class="card-back">
+          <span class="card-translation">{{ card.russian }}</span>
+          <span class="card-example">{{ card.example }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rate-buttons" *ngIf="flipped">
+      <ion-button color="danger" (click)="rate(false)" expand="block">
+        <ion-icon name="close-outline" slot="start"></ion-icon>
+        Again
+      </ion-button>
+      <ion-button color="success" (click)="rate(true)" expand="block">
+        <ion-icon name="checkmark-outline" slot="start"></ion-icon>
+        Know it
+      </ion-button>
+    </div>
+  </div>
+
+  <div class="finish-screen" *ngIf="finished">
+    <ion-icon name="ribbon-outline" class="finish-icon" color="primary"></ion-icon>
+    <h2>Session Complete!</h2>
+    <p>{{ knownCount }} / {{ words.length }} words known</p>
+    <p class="xp-text">+{{ knownCount * 2 }} XP earned</p>
+    <ion-button expand="block" (click)="restart()">Practice Again</ion-button>
+  </div>
+
+  <div *ngIf="words.length === 0" class="empty-state">
+    <ion-icon name="card-outline" class="empty-icon"></ion-icon>
+    <p>No flashcards available yet. Complete some lessons first!</p>
+  </div>
+</ion-content>

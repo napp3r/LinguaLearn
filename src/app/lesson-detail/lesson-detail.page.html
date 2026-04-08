@@ -1,0 +1,88 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/lessons"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ lesson?.title }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding" *ngIf="lesson">
+  <!-- Progress -->
+  <ion-progress-bar [value]="progress" color="primary" class="lesson-progress"></ion-progress-bar>
+  <p class="progress-text">{{ currentIndex + 1 }} / {{ lesson.exercises.length }}</p>
+
+  <!-- Exercise (not finished) -->
+  <div *ngIf="!finished && exercise" class="exercise-container">
+    <h2 class="question">{{ exercise.question }}</h2>
+
+    <!-- Multiple Choice -->
+    <div *ngIf="exercise.type === 'multiple_choice'" class="options">
+      <ion-button *ngFor="let opt of exercise.options"
+                  [fill]="selectedAnswer === opt ? 'solid' : 'outline'"
+                  [color]="answered ? (opt === exercise.correctAnswer ? 'success' : (selectedAnswer === opt ? 'danger' : 'medium')) : 'primary'"
+                  expand="block"
+                  class="option-btn"
+                  (click)="selectOption(opt)"
+                  [disabled]="answered">
+        {{ opt }}
+      </ion-button>
+    </div>
+
+    <!-- Fill Blank / Translate -->
+    <div *ngIf="exercise.type === 'fill_blank' || exercise.type === 'translate'" class="input-area">
+      <ion-item>
+        <ion-input [(ngModel)]="userInput"
+                   [placeholder]="exercise.type === 'translate' ? 'Type your translation...' : 'Type your answer...'"
+                   [disabled]="answered"
+                   (keyup.enter)="checkAnswer()">
+        </ion-input>
+      </ion-item>
+    </div>
+
+    <!-- Check / Feedback -->
+    <div class="action-area">
+      <ion-button *ngIf="!answered"
+                  expand="block"
+                  (click)="checkAnswer()"
+                  [disabled]="!selectedAnswer && !userInput">
+        Check Answer
+      </ion-button>
+
+      <div *ngIf="answered" class="feedback" [class.correct]="isCorrect" [class.wrong]="!isCorrect">
+        <ion-icon [name]="isCorrect ? 'checkmark-circle' : 'close-circle'"></ion-icon>
+        <strong>{{ isCorrect ? 'Correct!' : 'Incorrect' }}</strong>
+        <p>{{ exercise.explanation }}</p>
+        <p *ngIf="!isCorrect" class="correct-answer">
+          Correct answer: <strong>{{ exercise.correctAnswer }}</strong>
+        </p>
+      </div>
+
+      <ion-button *ngIf="answered" expand="block" (click)="next()" color="primary">
+        {{ currentIndex < lesson.exercises.length - 1 ? 'Next' : 'Finish' }}
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- Finish Screen -->
+  <div *ngIf="finished" class="finish-screen">
+    <ion-icon name="trophy" class="trophy-icon" color="warning"></ion-icon>
+    <h2>Lesson Complete!</h2>
+    <p class="score">{{ correctCount }} / {{ lesson.exercises.length }} correct</p>
+    <p class="xp-earned">+{{ lesson.xpReward }} XP earned</p>
+
+    <div class="words-section">
+      <h3>Words Learned</h3>
+      <ion-item *ngFor="let word of lesson.words">
+        <ion-label>
+          <h3>{{ word.english }}</h3>
+          <p>{{ word.russian }}</p>
+        </ion-label>
+      </ion-item>
+    </div>
+
+    <ion-button expand="block" (click)="goBack()" class="back-btn">
+      Back to Lessons
+    </ion-button>
+  </div>
+</ion-content>

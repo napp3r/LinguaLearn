@@ -1,0 +1,31 @@
+<ion-content class="ion-padding">
+  <div class="login-container">
+    <div class="logo-section">
+      <ion-icon name="language-outline" class="logo-icon"></ion-icon>
+      <h1>LinguaLearn</h1>
+      <p>Learn English effectively</p>
+    </div>
+
+    <div class="form-section">
+      <ion-item>
+        <ion-input label="Email" labelPlacement="floating" type="email" [(ngModel)]="email" placeholder="your@email.com"></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-input label="Password" labelPlacement="floating" type="password" [(ngModel)]="password" placeholder="********"></ion-input>
+      </ion-item>
+
+      <ion-text color="danger" *ngIf="error">
+        <p class="error-text">{{ error }}</p>
+      </ion-text>
+
+      <ion-button expand="block" (click)="login()" class="login-btn">
+        Log In
+      </ion-button>
+
+      <ion-button expand="block" fill="clear" routerLink="/register">
+        Don't have an account? Sign up
+      </ion-button>
+    </div>
+  </div>
+</ion-content>
