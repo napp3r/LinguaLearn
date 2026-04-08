@@ -1,0 +1,7 @@
+{
+  "name": "lingualearn",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}
