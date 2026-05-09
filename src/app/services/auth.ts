@@ -1,4 +1,6 @@
 import { Injectable } from '@angular/core';
+import { BehaviorSubject, Observable, firstValueFrom, tap } from 'rxjs';
+import { ApiService } from './api';
 
 export interface User {
   id: string;
@@ -13,131 +15,117 @@ export interface User {
   lessonsCompleted: number;
   achievements: string[];
   joinDate: string;
+  role?: string;
+}
+
+interface AuthResponse {
+  token: string;
+  user: User;
+}
+
+interface MeResponse {
+  user: User;
 }
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private currentUser: User | null = null;
+  private user$ = new BehaviorSubject<User | null>(this.readCachedUser());
 
-  constructor() {
-    const saved = localStorage.getItem('ll_user');
-    if (saved) {
-      this.currentUser = JSON.parse(saved);
+  constructor(private api: ApiService) {
+    if (this.token() && this.user$.value) {
+      // Fire-and-forget refresh so the dashboard reflects up-to-date streak,
+      // XP, and daily progress (which roll over by UTC date on the server).
+      this.refresh().catch(() => this.clear());
     }
   }
 
+  readonly userChanges: Observable<User | null> = this.user$.asObservable();
+
   isLoggedIn(): boolean {
-    return this.currentUser !== null;
+    return !!this.token() && !!this.user$.value;
   }
 
   isOnboarded(): boolean {
-    return this.currentUser?.level !== undefined && this.currentUser.level !== '';
+    const u = this.user$.value;
+    return !!u && !!u.level;
   }
 
   getUser(): User | null {
-    return this.currentUser;
+    return this.user$.value;
   }
 
-  login(email: string, _password: string): boolean {
-    const saved = localStorage.getItem('ll_users');
-    const users: any[] = saved ? JSON.parse(saved) : [];
-    const found = users.find((u: any) => u.email === email);
-    if (found) {
-      this.currentUser = found;
-      localStorage.setItem('ll_user', JSON.stringify(found));
+  token(): string | null {
+    return localStorage.getItem('ll_token');
+  }
+
+  async login(email: string, password: string): Promise<boolean> {
+    try {
+      const res = await firstValueFrom(
+        this.api.post<AuthResponse>('/auth/login', { email, password })
+      );
+      this.persist(res.token, res.user);
       return true;
-    }
-    return false;
-  }
-
-  register(name: string, email: string, _password: string): boolean {
-    const saved = localStorage.getItem('ll_users');
-    const users: any[] = saved ? JSON.parse(saved) : [];
-    if (users.find((u: any) => u.email === email)) {
+    } catch {
       return false;
     }
-    const user: User = {
-      id: Date.now().toString(),
-      email,
-      name,
-      level: '',
-      xp: 0,
-      streak: 0,
-      dailyGoal: 50,
-      dailyProgress: 0,
-      wordsLearned: 0,
-      lessonsCompleted: 0,
-      achievements: [],
-      joinDate: new Date().toISOString().split('T')[0],
-    };
-    users.push(user);
-    localStorage.setItem('ll_users', JSON.stringify(users));
-    this.currentUser = user;
+  }
+
+  async register(name: string, email: string, password: string): Promise<{ ok: boolean; error?: string }> {
+    try {
+      const res = await firstValueFrom(
+        this.api.post<AuthResponse>('/auth/register', { name, email, password })
+      );
+      this.persist(res.token, res.user);
+      return { ok: true };
+    } catch (err: any) {
+      const code = err?.error?.error;
+      if (code === 'email_taken') return { ok: false, error: 'Email already registered' };
+      return { ok: false, error: 'Registration failed' };
+    }
+  }
+
+  async setLevel(level: string): Promise<void> {
+    const res = await firstValueFrom(this.api.patch<MeResponse>('/auth/me/level', { level }));
+    this.user$.next(res.user);
+    localStorage.setItem('ll_user', JSON.stringify(res.user));
+  }
+
+  async refresh(): Promise<User | null> {
+    const res = await firstValueFrom(this.api.get<MeResponse>('/auth/me'));
+    this.user$.next(res.user);
+    localStorage.setItem('ll_user', JSON.stringify(res.user));
+    return res.user;
+  }
+
+  /** Replace the cached user with a server-issued one (e.g. after lesson completion). */
+  setUser(user: User) {
+    this.user$.next(user);
     localStorage.setItem('ll_user', JSON.stringify(user));
-    return true;
   }
 
-  setLevel(level: string) {
-    if (this.currentUser) {
-      this.currentUser.level = level;
-      this.saveUser();
-    }
-  }
-
-  addXP(amount: number) {
-    if (this.currentUser) {
-      this.currentUser.xp += amount;
-      this.currentUser.dailyProgress += amount;
-      this.checkAchievements();
-      this.saveUser();
-    }
-  }
-
-  completeLesson() {
-    if (this.currentUser) {
-      this.currentUser.lessonsCompleted++;
-      this.saveUser();
-    }
-  }
-
-  addWordsLearned(count: number) {
-    if (this.currentUser) {
-      this.currentUser.wordsLearned += count;
-      this.checkAchievements();
-      this.saveUser();
-    }
-  }
-
-  incrementStreak() {
-    if (this.currentUser) {
-      this.currentUser.streak++;
-      this.checkAchievements();
-      this.saveUser();
-    }
+  async deleteAccount(): Promise<void> {
+    await firstValueFrom(this.api.delete<void>('/users/me'));
+    this.clear();
   }
 
   logout() {
-    this.currentUser = null;
+    this.clear();
+  }
+
+  private persist(token: string, user: User) {
+    localStorage.setItem('ll_token', token);
+    localStorage.setItem('ll_user', JSON.stringify(user));
+    this.user$.next(user);
+  }
+
+  private clear() {
+    localStorage.removeItem('ll_token');
     localStorage.removeItem('ll_user');
+    this.user$.next(null);
   }
 
-  private checkAchievements() {
-    if (!this.currentUser) return;
-    const a = this.currentUser.achievements;
-    if (this.currentUser.streak >= 7 && !a.includes('week_streak')) a.push('week_streak');
-    if (this.currentUser.wordsLearned >= 50 && !a.includes('vocab_50')) a.push('vocab_50');
-    if (this.currentUser.wordsLearned >= 100 && !a.includes('vocab_100')) a.push('vocab_100');
-    if (this.currentUser.lessonsCompleted >= 5 && !a.includes('lessons_5')) a.push('lessons_5');
-    if (this.currentUser.lessonsCompleted >= 10 && !a.includes('lessons_10')) a.push('lessons_10');
-    if (this.currentUser.xp >= 500 && !a.includes('xp_500')) a.push('xp_500');
-  }
-
-  private saveUser() {
-    localStorage.setItem('ll_user', JSON.stringify(this.currentUser));
-    const saved = localStorage.getItem('ll_users');
-    const users: any[] = saved ? JSON.parse(saved) : [];
-    const idx = users.findIndex((u: any) => u.id === this.currentUser!.id);
-    if (idx >= 0) users[idx] = this.currentUser;
-    localStorage.setItem('ll_users', JSON.stringify(users));
+  private readCachedUser(): User | null {
+    const raw = localStorage.getItem('ll_user');
+    return raw ? JSON.parse(raw) : null;
   }
 }

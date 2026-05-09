@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { AuthService } from '../services/auth';
-import { DataService, Word } from '../services/data';
+import { DataService, SrsGrade, Word } from '../services/data';
 
 @Component({
   selector: 'app-flashcards',
@@ -14,18 +14,25 @@ export class FlashcardsPage {
   flipped = false;
   finished = false;
   knownCount = 0;
+  totalXpEarned = 0;
+  loading = false;
+  submitting = false;
 
   constructor(private auth: AuthService, private data: DataService) {}
 
-  ionViewWillEnter() {
-    const user = this.auth.getUser();
-    if (user?.level) {
-      this.words = this.data.getFlashcards(user.level);
+  async ionViewWillEnter() {
+    this.loading = true;
+    try {
+      const level = this.auth.getUser()?.level ?? undefined;
+      this.words = await this.data.getFlashcardsDue(level, 20);
+      // Fall back to the full deck if there's nothing due in the user's
+      // CEFR level — beats showing an empty state when we have words to learn.
+      if (this.words.length === 0 && level) {
+        this.words = await this.data.getFlashcardsDue(undefined, 20);
+      }
+    } finally {
+      this.loading = false;
     }
-    if (this.words.length === 0) {
-      this.words = this.data.getAllFlashcards();
-    }
-    this.shuffle();
     this.reset();
   }
 
@@ -41,20 +48,28 @@ export class FlashcardsPage {
     this.flipped = !this.flipped;
   }
 
-  rate(known: boolean) {
-    if (known) this.knownCount++;
+  async rate(grade: SrsGrade) {
+    const card = this.card;
+    if (!card?.id || this.submitting) return;
+    this.submitting = true;
+    try {
+      const res = await this.data.reviewFlashcard(card.id, grade);
+      this.totalXpEarned += res.xpAwarded;
+      if (grade !== 'again') this.knownCount++;
+    } finally {
+      this.submitting = false;
+    }
+
     if (this.currentIndex < this.words.length - 1) {
       this.currentIndex++;
       this.flipped = false;
     } else {
       this.finished = true;
-      this.auth.addXP(this.knownCount * 2);
     }
   }
 
-  restart() {
-    this.shuffle();
-    this.reset();
+  async restart() {
+    await this.ionViewWillEnter();
   }
 
   private reset() {
@@ -62,12 +77,6 @@ export class FlashcardsPage {
     this.flipped = false;
     this.finished = false;
     this.knownCount = 0;
-  }
-
-  private shuffle() {
-    for (let i = this.words.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [this.words[i], this.words[j]] = [this.words[j], this.words[i]];
-    }
+    this.totalXpEarned = 0;
   }
 }

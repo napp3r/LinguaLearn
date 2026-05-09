@@ -12,8 +12,9 @@ import { DataService, Lesson } from '../services/data';
 export class LessonsPage {
   user: User | null = null;
   lessons: Lesson[] = [];
-  completedIds: string[] = [];
   levels = ['A1', 'A2', 'B1', 'B2'];
+  loading = false;
+  error = '';
 
   constructor(
     private auth: AuthService,
@@ -21,18 +22,31 @@ export class LessonsPage {
     private router: Router
   ) {}
 
-  ionViewWillEnter() {
+  async ionViewWillEnter() {
     this.user = this.auth.getUser();
-    this.lessons = this.data.getLessons();
-    this.completedIds = this.data.getCompletedLessons();
+    this.loading = true;
+    this.error = '';
+    try {
+      // Refresh both in parallel — the user payload changes after lesson
+      // completions and streak rollovers, and we want the dashboard fresh.
+      const [_, lessons] = await Promise.all([
+        this.auth.refresh().then(u => (this.user = u)),
+        this.data.getLessons(),
+      ]);
+      this.lessons = lessons;
+    } catch {
+      this.error = 'Could not load lessons. Is the backend running?';
+    } finally {
+      this.loading = false;
+    }
   }
 
   getLessonsByLevel(level: string): Lesson[] {
     return this.lessons.filter(l => l.level === level);
   }
 
-  isCompleted(id: string): boolean {
-    return this.completedIds.includes(id);
+  isCompleted(lesson: Lesson): boolean {
+    return !!lesson.completed;
   }
 
   openLesson(id: string) {

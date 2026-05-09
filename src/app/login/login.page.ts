@@ -12,6 +12,7 @@ export class LoginPage {
   email = '';
   password = '';
   error = '';
+  loading = false;
 
   constructor(private auth: AuthService, private router: Router) {}
 
@@ -21,16 +22,22 @@ export class LoginPage {
     }
   }
 
-  login() {
+  async login() {
     this.error = '';
     if (!this.email || !this.password) {
       this.error = 'Please fill in all fields';
       return;
     }
-    if (this.auth.login(this.email, this.password)) {
-      this.router.navigateByUrl(this.auth.isOnboarded() ? '/tabs' : '/onboarding');
-    } else {
-      this.error = 'Invalid email or password';
+    this.loading = true;
+    try {
+      const ok = await this.auth.login(this.email, this.password);
+      if (ok) {
+        this.router.navigateByUrl(this.auth.isOnboarded() ? '/tabs' : '/onboarding');
+      } else {
+        this.error = 'Invalid email or password';
+      }
+    } finally {
+      this.loading = false;
     }
   }
 }

@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { AlertController } from '@ionic/angular';
 import { AuthService, User } from '../services/auth';
 
 @Component({
@@ -20,10 +21,19 @@ export class ProfilePage {
     xp_500: { icon: 'star', title: '500 XP Earned' },
   };
 
-  constructor(private auth: AuthService, private router: Router) {}
+  constructor(
+    private auth: AuthService,
+    private router: Router,
+    private alertCtrl: AlertController
+  ) {}
 
-  ionViewWillEnter() {
+  async ionViewWillEnter() {
     this.user = this.auth.getUser();
+    try {
+      this.user = await this.auth.refresh();
+    } catch {
+      // Stale cached user is fine; the dashboard will retry on next view.
+    }
   }
 
   get achievementKeys(): string[] {
@@ -37,5 +47,34 @@ export class ProfilePage {
   logout() {
     this.auth.logout();
     this.router.navigateByUrl('/login');
+  }
+
+  async deleteAccount() {
+    const alert = await this.alertCtrl.create({
+      header: 'Delete account?',
+      message:
+        'This will permanently erase your account, progress, XP, streak, flashcard history, and attempt log. This cannot be undone (GDPR Art. 17).',
+      buttons: [
+        { text: 'Cancel', role: 'cancel' },
+        {
+          text: 'Delete',
+          role: 'destructive',
+          handler: async () => {
+            try {
+              await this.auth.deleteAccount();
+              this.router.navigateByUrl('/login');
+            } catch {
+              const err = await this.alertCtrl.create({
+                header: 'Error',
+                message: 'Could not delete the account. Please try again.',
+                buttons: ['OK'],
+              });
+              await err.present();
+            }
+          },
+        },
+      ],
+    });
+    await alert.present();
   }
 }

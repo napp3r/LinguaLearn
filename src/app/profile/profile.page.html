@@ -56,5 +56,11 @@
       <ion-icon name="log-out-outline" slot="start"></ion-icon>
       Log Out
     </ion-button>
+
+    <!-- GDPR Art. 17: right to erasure -->
+    <ion-button expand="block" color="danger" fill="outline" (click)="deleteAccount()" class="logout-btn">
+      <ion-icon name="trash-outline" slot="start"></ion-icon>
+      Delete Account
+    </ion-button>
   </div>
 </ion-content>

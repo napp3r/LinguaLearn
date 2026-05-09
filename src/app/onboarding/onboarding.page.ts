@@ -10,6 +10,7 @@ import { AuthService } from '../services/auth';
 })
 export class OnboardingPage {
   selectedLevel = '';
+  saving = false;
   levels = [
     { code: 'A1', name: 'Beginner', description: 'I know very few English words' },
     { code: 'A2', name: 'Elementary', description: 'I can make simple sentences' },
@@ -23,10 +24,14 @@ export class OnboardingPage {
     this.selectedLevel = code;
   }
 
-  continue() {
-    if (this.selectedLevel) {
-      this.auth.setLevel(this.selectedLevel);
+  async continue() {
+    if (!this.selectedLevel || this.saving) return;
+    this.saving = true;
+    try {
+      await this.auth.setLevel(this.selectedLevel);
       this.router.navigateByUrl('/tabs');
+    } finally {
+      this.saving = false;
     }
   }
 }

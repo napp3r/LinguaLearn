@@ -7,7 +7,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding" *ngIf="lesson">
+<ion-content class="ion-padding" *ngIf="lesson && lesson.exercises">
   <!-- Progress -->
   <ion-progress-bar [value]="progress" color="primary" class="lesson-progress"></ion-progress-bar>
   <p class="progress-text">{{ currentIndex + 1 }} / {{ lesson.exercises.length }}</p>
@@ -45,16 +45,16 @@
       <ion-button *ngIf="!answered"
                   expand="block"
                   (click)="checkAnswer()"
-                  [disabled]="!selectedAnswer && !userInput">
-        Check Answer
+                  [disabled]="(!selectedAnswer && !userInput) || submitting">
+        {{ submitting ? 'Checking…' : 'Check Answer' }}
       </ion-button>
 
       <div *ngIf="answered" class="feedback" [class.correct]="isCorrect" [class.wrong]="!isCorrect">
         <ion-icon [name]="isCorrect ? 'checkmark-circle' : 'close-circle'"></ion-icon>
         <strong>{{ isCorrect ? 'Correct!' : 'Incorrect' }}</strong>
-        <p>{{ exercise.explanation }}</p>
+        <p>{{ serverExplanation || exercise.explanation }}</p>
         <p *ngIf="!isCorrect" class="correct-answer">
-          Correct answer: <strong>{{ exercise.correctAnswer }}</strong>
+          Correct answer: <strong>{{ serverCorrectAnswer || exercise.correctAnswer }}</strong>
         </p>
       </div>
 
@@ -69,7 +69,12 @@
     <ion-icon name="trophy" class="trophy-icon" color="warning"></ion-icon>
     <h2>Lesson Complete!</h2>
     <p class="score">{{ correctCount }} / {{ lesson.exercises.length }} correct</p>
-    <p class="xp-earned">+{{ lesson.xpReward }} XP earned</p>
+    <p class="xp-earned">+{{ awardedXp }} XP earned</p>
+
+    <div *ngIf="newAchievements.length" class="achievements-earned">
+      <ion-icon name="medal" color="warning"></ion-icon>
+      <span>New achievement{{ newAchievements.length > 1 ? 's' : '' }}: {{ newAchievements.join(', ') }}</span>
+    </div>
 
     <div class="words-section">
       <h3>Words Learned</h3>
@@ -85,4 +90,8 @@
       Back to Lessons
     </ion-button>
   </div>
+</ion-content>
+
+<ion-content class="ion-padding" *ngIf="loading && !lesson">
+  <p>Loading…</p>
 </ion-content>

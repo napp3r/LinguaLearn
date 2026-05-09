@@ -14,10 +14,11 @@ export class RegisterPage {
   password = '';
   confirmPassword = '';
   error = '';
+  loading = false;
 
   constructor(private auth: AuthService, private router: Router) {}
 
-  register() {
+  async register() {
     this.error = '';
     if (!this.name || !this.email || !this.password) {
       this.error = 'Please fill in all fields';
@@ -31,10 +32,16 @@ export class RegisterPage {
       this.error = 'Password must be at least 6 characters';
       return;
     }
-    if (this.auth.register(this.name, this.email, this.password)) {
-      this.router.navigateByUrl('/onboarding');
-    } else {
-      this.error = 'Email already registered';
+    this.loading = true;
+    try {
+      const result = await this.auth.register(this.name, this.email, this.password);
+      if (result.ok) {
+        this.router.navigateByUrl('/onboarding');
+      } else {
+        this.error = result.error ?? 'Registration failed';
+      }
+    } finally {
+      this.loading = false;
     }
   }
 }

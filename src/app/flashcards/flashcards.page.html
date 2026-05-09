@@ -23,13 +23,19 @@
     </div>
 
     <div class="rate-buttons" *ngIf="flipped">
-      <ion-button color="danger" (click)="rate(false)" expand="block">
+      <ion-button color="danger" (click)="rate('again')" expand="block" [disabled]="submitting">
         <ion-icon name="close-outline" slot="start"></ion-icon>
         Again
       </ion-button>
-      <ion-button color="success" (click)="rate(true)" expand="block">
+      <ion-button color="warning" (click)="rate('hard')" expand="block" [disabled]="submitting">
+        Hard
+      </ion-button>
+      <ion-button color="primary" (click)="rate('good')" expand="block" [disabled]="submitting">
+        Good
+      </ion-button>
+      <ion-button color="success" (click)="rate('easy')" expand="block" [disabled]="submitting">
         <ion-icon name="checkmark-outline" slot="start"></ion-icon>
-        Know it
+        Easy
       </ion-button>
     </div>
   </div>
@@ -38,12 +44,16 @@
     <ion-icon name="ribbon-outline" class="finish-icon" color="primary"></ion-icon>
     <h2>Session Complete!</h2>
     <p>{{ knownCount }} / {{ words.length }} words known</p>
-    <p class="xp-text">+{{ knownCount * 2 }} XP earned</p>
+    <p class="xp-text">+{{ totalXpEarned }} XP earned</p>
     <ion-button expand="block" (click)="restart()">Practice Again</ion-button>
   </div>
 
-  <div *ngIf="words.length === 0" class="empty-state">
+  <div *ngIf="!loading && words.length === 0" class="empty-state">
     <ion-icon name="card-outline" class="empty-icon"></ion-icon>
-    <p>No flashcards available yet. Complete some lessons first!</p>
+    <p>No flashcards due right now. Come back tomorrow or complete a new lesson!</p>
+  </div>
+
+  <div *ngIf="loading" class="empty-state">
+    <p>Loading flashcards…</p>
   </div>
 </ion-content>

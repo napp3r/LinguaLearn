@@ -44,7 +44,7 @@
       <ion-card *ngFor="let lesson of getLessonsByLevel(level)"
                 (click)="openLesson(lesson.id)"
                 button
-                [class.completed]="isCompleted(lesson.id)">
+                [class.completed]="isCompleted(lesson)">
         <ion-card-header>
           <ion-card-subtitle>{{ lesson.topic }} &middot; +{{ lesson.xpReward }} XP</ion-card-subtitle>
           <ion-card-title>{{ lesson.title }}</ion-card-title>
@@ -53,7 +53,7 @@
           <p>{{ lesson.description }}</p>
           <p class="title-ru">{{ lesson.titleRu }}</p>
         </ion-card-content>
-        <ion-icon name="checkmark-circle" class="done-icon" *ngIf="isCompleted(lesson.id)" color="success"></ion-icon>
+        <ion-icon name="checkmark-circle" class="done-icon" *ngIf="isCompleted(lesson)" color="success"></ion-icon>
       </ion-card>
     </div>
   </div>

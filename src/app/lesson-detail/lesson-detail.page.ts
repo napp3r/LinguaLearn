@@ -16,8 +16,17 @@ export class LessonDetailPage implements OnInit {
   userInput = '';
   answered = false;
   isCorrect = false;
+  serverExplanation = '';
+  serverCorrectAnswer = '';
   correctCount = 0;
   finished = false;
+  loading = true;
+  submitting = false;
+
+  // Captured at "Finish" so the screen keeps showing the same numbers even
+  // after the cached user is updated by other navigation.
+  awardedXp = 0;
+  newAchievements: string[] = [];
 
   constructor(
     private route: ActivatedRoute,
@@ -26,20 +35,23 @@ export class LessonDetailPage implements OnInit {
     private data: DataService
   ) {}
 
-  ngOnInit() {
+  async ngOnInit() {
     const id = this.route.snapshot.paramMap.get('id');
-    if (id) {
-      this.lesson = this.data.getLessonById(id);
+    if (!id) return;
+    try {
+      this.lesson = await this.data.getLessonById(id);
+    } finally {
+      this.loading = false;
     }
   }
 
   get exercise(): Exercise | undefined {
-    return this.lesson?.exercises[this.currentIndex];
+    return this.lesson?.exercises?.[this.currentIndex];
   }
 
   get progress(): number {
-    if (!this.lesson) return 0;
-    return ((this.currentIndex) / this.lesson.exercises.length);
+    if (!this.lesson?.exercises) return 0;
+    return this.currentIndex / this.lesson.exercises.length;
   }
 
   selectOption(option: string) {
@@ -47,35 +59,44 @@ export class LessonDetailPage implements OnInit {
     this.selectedAnswer = option;
   }
 
-  checkAnswer() {
-    if (!this.exercise) return;
-    this.answered = true;
+  async checkAnswer() {
+    if (!this.exercise || this.submitting) return;
+    const userAnswer =
+      this.exercise.type === 'multiple_choice' ? this.selectedAnswer : this.userInput.trim();
+    if (!userAnswer) return;
 
-    let userAnswer = '';
-    if (this.exercise.type === 'multiple_choice') {
-      userAnswer = this.selectedAnswer;
-    } else {
-      userAnswer = this.userInput.trim();
-    }
-
-    this.isCorrect = userAnswer.toLowerCase() === this.exercise.correctAnswer.toLowerCase();
-    if (this.isCorrect) {
-      this.correctCount++;
+    this.submitting = true;
+    try {
+      const res = await this.data.submitAnswer(this.exercise.id, userAnswer);
+      this.isCorrect = res.isCorrect;
+      this.serverExplanation = res.explanation;
+      this.serverCorrectAnswer = res.correctAnswer;
+      this.answered = true;
+      if (res.isCorrect) this.correctCount++;
+    } finally {
+      this.submitting = false;
     }
   }
 
-  next() {
-    if (!this.lesson) return;
+  async next() {
+    if (!this.lesson?.exercises) return;
     if (this.currentIndex < this.lesson.exercises.length - 1) {
       this.currentIndex++;
       this.resetState();
-    } else {
-      this.finished = true;
-      this.data.markLessonCompleted(this.lesson.id);
-      this.auth.addXP(this.lesson.xpReward);
-      this.auth.completeLesson();
-      this.auth.addWordsLearned(this.lesson.words.length);
+      return;
     }
+
+    // Last exercise — finalize on the server which awards XP, streak, and
+    // achievements transactionally.
+    const total = this.lesson.exercises.length;
+    try {
+      const res = await this.data.completeLesson(this.lesson.id, this.correctCount, total);
+      this.awardedXp = res.xpAwarded;
+      this.newAchievements = res.newAchievements;
+    } catch {
+      this.awardedXp = this.lesson.xpReward;
+    }
+    this.finished = true;
   }
 
   private resetState() {
@@ -83,6 +104,8 @@ export class LessonDetailPage implements OnInit {
     this.userInput = '';
     this.answered = false;
     this.isCorrect = false;
+    this.serverExplanation = '';
+    this.serverCorrectAnswer = '';
   }
 
   goBack() {
