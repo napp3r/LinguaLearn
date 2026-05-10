@@ -1,6 +1,6 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>Profile</ion-title>
+    <ion-title>{{ 'profile.title' | t }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -16,51 +16,57 @@
       <ion-badge color="primary">{{ user.level }}</ion-badge>
     </div>
 
+    <!-- Language switcher -->
+    <ion-item lines="none" class="lang-row">
+      <ion-label>{{ 'lang.label' | t }}</ion-label>
+      <app-language-toggle slot="end"></app-language-toggle>
+    </ion-item>
+
     <!-- Stats Grid -->
     <div class="stats-grid">
       <div class="stat-item">
         <ion-icon name="flame" color="warning"></ion-icon>
         <span class="stat-value">{{ user.streak }}</span>
-        <span class="stat-label">Day Streak</span>
+        <span class="stat-label">{{ 'profile.dayStreak' | t }}</span>
       </div>
       <div class="stat-item">
         <ion-icon name="star" color="primary"></ion-icon>
         <span class="stat-value">{{ user.xp }}</span>
-        <span class="stat-label">Total XP</span>
+        <span class="stat-label">{{ 'profile.totalXp' | t }}</span>
       </div>
       <div class="stat-item">
         <ion-icon name="book" color="tertiary"></ion-icon>
         <span class="stat-value">{{ user.lessonsCompleted }}</span>
-        <span class="stat-label">Lessons</span>
+        <span class="stat-label">{{ 'profile.lessonsLabel' | t }}</span>
       </div>
       <div class="stat-item">
         <ion-icon name="language" color="success"></ion-icon>
         <span class="stat-value">{{ user.wordsLearned }}</span>
-        <span class="stat-label">Words</span>
+        <span class="stat-label">{{ 'profile.wordsLabel' | t }}</span>
       </div>
     </div>
 
     <!-- Achievements -->
-    <h3>Achievements</h3>
+    <h3>{{ 'profile.achievements' | t }}</h3>
     <div class="achievements-grid">
       <div *ngFor="let key of achievementKeys"
            class="achievement"
            [class.unlocked]="hasAchievement(key)">
-        <ion-icon [name]="achievementLabels[key].icon"></ion-icon>
-        <span>{{ achievementLabels[key].title }}</span>
+        <ion-icon [name]="achievementIcons[key]"></ion-icon>
+        <span>{{ ('achievement.' + key) | t }}</span>
       </div>
     </div>
 
     <!-- Logout -->
     <ion-button expand="block" color="medium" fill="outline" (click)="logout()" class="logout-btn">
       <ion-icon name="log-out-outline" slot="start"></ion-icon>
-      Log Out
+      {{ 'auth.logout' | t }}
     </ion-button>
 
     <!-- GDPR Art. 17: right to erasure -->
     <ion-button expand="block" color="danger" fill="outline" (click)="deleteAccount()" class="logout-btn">
       <ion-icon name="trash-outline" slot="start"></ion-icon>
-      Delete Account
+      {{ 'profile.deleteAccount' | t }}
     </ion-button>
   </div>
 </ion-content>

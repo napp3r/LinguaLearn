@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular';
 
 import { LessonDetailPageRoutingModule } from './lesson-detail-routing.module';
+import { SharedModule } from '../shared/shared.module';
 
 import { LessonDetailPage } from './lesson-detail.page';
 
@@ -13,7 +14,8 @@ import { LessonDetailPage } from './lesson-detail.page';
     CommonModule,
     FormsModule,
     IonicModule,
-    LessonDetailPageRoutingModule
+    LessonDetailPageRoutingModule,
+    SharedModule,
   ],
   declarations: [LessonDetailPage]
 })

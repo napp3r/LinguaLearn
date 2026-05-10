@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../services/auth';
+import { LocaleService } from '../services/i18n';
 
 @Component({
   selector: 'app-register',
@@ -16,20 +17,24 @@ export class RegisterPage {
   error = '';
   loading = false;
 
-  constructor(private auth: AuthService, private router: Router) {}
+  constructor(
+    private auth: AuthService,
+    private router: Router,
+    private i18n: LocaleService,
+  ) {}
 
   async register() {
     this.error = '';
     if (!this.name || !this.email || !this.password) {
-      this.error = 'Please fill in all fields';
+      this.error = this.i18n.t('auth.errors.fillFields');
       return;
     }
     if (this.password !== this.confirmPassword) {
-      this.error = 'Passwords do not match';
+      this.error = this.i18n.t('auth.errors.passwordMismatch');
       return;
     }
     if (this.password.length < 6) {
-      this.error = 'Password must be at least 6 characters';
+      this.error = this.i18n.t('auth.errors.passwordTooShort');
       return;
     }
     this.loading = true;
@@ -38,7 +43,11 @@ export class RegisterPage {
       if (result.ok) {
         this.router.navigateByUrl('/onboarding');
       } else {
-        this.error = result.error ?? 'Registration failed';
+        // Backend returns either 'email_taken' or 'registration_failed'; map to keys.
+        const key = result.error === 'Email already registered'
+          ? 'auth.errors.emailTaken'
+          : 'auth.errors.registrationFailed';
+        this.error = this.i18n.t(key);
       }
     } finally {
       this.loading = false;

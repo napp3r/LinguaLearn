@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService, User } from '../services/auth';
 import { DataService, Lesson } from '../services/data';
+import { LocaleService } from '../services/i18n';
 
 @Component({
   selector: 'app-lessons',
@@ -15,14 +16,19 @@ export class LessonsPage {
   levels = ['A1', 'A2', 'B1', 'B2'];
   loading = false;
   error = '';
+  // Picked once per page entry so it stays stable while scrolling/tab-switching
+  // within the same view, but rotates every time the user navigates here.
+  quoteKey = this.i18n.randomQuoteKey();
 
   constructor(
     private auth: AuthService,
     private data: DataService,
-    private router: Router
+    private router: Router,
+    private i18n: LocaleService,
   ) {}
 
   async ionViewWillEnter() {
+    this.quoteKey = this.i18n.randomQuoteKey();
     this.user = this.auth.getUser();
     this.loading = true;
     this.error = '';

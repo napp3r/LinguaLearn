@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular';
 
 import { FlashcardsPageRoutingModule } from './flashcards-routing.module';
+import { SharedModule } from '../shared/shared.module';
 
 import { FlashcardsPage } from './flashcards.page';
 
@@ -13,7 +14,8 @@ import { FlashcardsPage } from './flashcards.page';
     CommonModule,
     FormsModule,
     IonicModule,
-    FlashcardsPageRoutingModule
+    FlashcardsPageRoutingModule,
+    SharedModule,
   ],
   declarations: [FlashcardsPage]
 })

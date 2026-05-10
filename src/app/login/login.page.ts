@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../services/auth';
+import { LocaleService } from '../services/i18n';
 
 @Component({
   selector: 'app-login',
@@ -14,7 +15,11 @@ export class LoginPage {
   error = '';
   loading = false;
 
-  constructor(private auth: AuthService, private router: Router) {}
+  constructor(
+    private auth: AuthService,
+    private router: Router,
+    private i18n: LocaleService,
+  ) {}
 
   ionViewWillEnter() {
     if (this.auth.isLoggedIn()) {
@@ -25,7 +30,7 @@ export class LoginPage {
   async login() {
     this.error = '';
     if (!this.email || !this.password) {
-      this.error = 'Please fill in all fields';
+      this.error = this.i18n.t('auth.errors.fillFields');
       return;
     }
     this.loading = true;
@@ -34,7 +39,7 @@ export class LoginPage {
       if (ok) {
         this.router.navigateByUrl(this.auth.isOnboarded() ? '/tabs' : '/onboarding');
       } else {
-        this.error = 'Invalid email or password';
+        this.error = this.i18n.t('auth.errors.invalidCredentials');
       }
     } finally {
       this.loading = false;

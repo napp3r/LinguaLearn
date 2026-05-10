@@ -1,6 +1,6 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>Flashcards</ion-title>
+    <ion-title>{{ 'flashcards.title' | t }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -13,7 +13,7 @@
       <div class="card-inner">
         <div class="card-front">
           <span class="card-word">{{ card.english }}</span>
-          <span class="tap-hint">Tap to reveal</span>
+          <span class="tap-hint">{{ 'flashcards.tapToReveal' | t }}</span>
         </div>
         <div class="card-back">
           <span class="card-translation">{{ card.russian }}</span>
@@ -25,35 +25,35 @@
     <div class="rate-buttons" *ngIf="flipped">
       <ion-button color="danger" (click)="rate('again')" expand="block" [disabled]="submitting">
         <ion-icon name="close-outline" slot="start"></ion-icon>
-        Again
+        {{ 'flashcards.again' | t }}
       </ion-button>
       <ion-button color="warning" (click)="rate('hard')" expand="block" [disabled]="submitting">
-        Hard
+        {{ 'flashcards.hard' | t }}
       </ion-button>
       <ion-button color="primary" (click)="rate('good')" expand="block" [disabled]="submitting">
-        Good
+        {{ 'flashcards.good' | t }}
       </ion-button>
       <ion-button color="success" (click)="rate('easy')" expand="block" [disabled]="submitting">
         <ion-icon name="checkmark-outline" slot="start"></ion-icon>
-        Easy
+        {{ 'flashcards.easy' | t }}
       </ion-button>
     </div>
   </div>
 
   <div class="finish-screen" *ngIf="finished">
     <ion-icon name="ribbon-outline" class="finish-icon" color="primary"></ion-icon>
-    <h2>Session Complete!</h2>
-    <p>{{ knownCount }} / {{ words.length }} words known</p>
-    <p class="xp-text">+{{ totalXpEarned }} XP earned</p>
-    <ion-button expand="block" (click)="restart()">Practice Again</ion-button>
+    <h2>{{ 'flashcards.sessionComplete' | t }}</h2>
+    <p>{{ 'flashcards.knownFraction' | t:{ known: knownCount, total: words.length } }}</p>
+    <p class="xp-text">{{ 'flashcards.xpEarned' | t:{ xp: totalXpEarned } }}</p>
+    <ion-button expand="block" (click)="restart()">{{ 'flashcards.practiceAgain' | t }}</ion-button>
   </div>
 
   <div *ngIf="!loading && words.length === 0" class="empty-state">
     <ion-icon name="card-outline" class="empty-icon"></ion-icon>
-    <p>No flashcards due right now. Come back tomorrow or complete a new lesson!</p>
+    <p>{{ 'flashcards.empty' | t }}</p>
   </div>
 
   <div *ngIf="loading" class="empty-state">
-    <p>Loading flashcards…</p>
+    <p>{{ 'flashcards.loading' | t }}</p>
   </div>
 </ion-content>

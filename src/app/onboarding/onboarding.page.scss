@@ -8,13 +8,15 @@
   text-align: center;
   margin-bottom: 24px;
 
-  .header-icon {
-    font-size: 48px;
-    color: var(--ion-color-primary);
+  .header-logo {
+    width: 88px;
+    height: 88px;
+    border-radius: 18px;
+    box-shadow: 0 6px 18px rgba(31, 63, 109, 0.16);
   }
 
   h2 {
-    margin: 8px 0 4px;
+    margin: 16px 0 4px;
   }
 
   p {

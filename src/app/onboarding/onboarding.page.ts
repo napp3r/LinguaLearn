@@ -11,11 +11,13 @@ import { AuthService } from '../services/auth';
 export class OnboardingPage {
   selectedLevel = '';
   saving = false;
+  // Names/descriptions are rendered via translation keys in the template
+  // (onboarding.level.{code}.name / .description); we only need the codes here.
   levels = [
-    { code: 'A1', name: 'Beginner', description: 'I know very few English words' },
-    { code: 'A2', name: 'Elementary', description: 'I can make simple sentences' },
-    { code: 'B1', name: 'Intermediate', description: 'I can have basic conversations' },
-    { code: 'B2', name: 'Upper-Intermediate', description: 'I can discuss most topics' },
+    { code: 'A1' },
+    { code: 'A2' },
+    { code: 'B1' },
+    { code: 'B2' },
   ];
 
   constructor(private auth: AuthService, private router: Router) {}

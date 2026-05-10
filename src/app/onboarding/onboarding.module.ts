@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular';
 
 import { OnboardingPageRoutingModule } from './onboarding-routing.module';
+import { SharedModule } from '../shared/shared.module';
 
 import { OnboardingPage } from './onboarding.page';
 
@@ -13,7 +14,8 @@ import { OnboardingPage } from './onboarding.page';
     CommonModule,
     FormsModule,
     IonicModule,
-    OnboardingPageRoutingModule
+    OnboardingPageRoutingModule,
+    SharedModule,
   ],
   declarations: [OnboardingPage]
 })

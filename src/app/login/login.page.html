@@ -1,30 +1,39 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>{{ 'app.title' | t }}</ion-title>
+    <ion-buttons slot="end">
+      <app-language-toggle [compact]="true"></app-language-toggle>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
 <ion-content class="ion-padding">
   <div class="login-container">
     <div class="logo-section">
-      <ion-icon name="language-outline" class="logo-icon"></ion-icon>
-      <h1>LinguaLearn</h1>
-      <p>Learn English effectively</p>
+      <img src="assets/logo.svg" class="logo-image" alt="LinguaLearn" />
+      <h1>{{ 'app.title' | t }}</h1>
+      <p>{{ 'app.tagline' | t }}</p>
     </div>
 
     <div class="form-section">
       <ion-item>
-        <ion-input label="Email" labelPlacement="floating" type="email" [(ngModel)]="email" placeholder="your@email.com"></ion-input>
+        <ion-input [label]="'auth.email' | t" labelPlacement="floating" type="email" [(ngModel)]="email" placeholder="your@email.com"></ion-input>
       </ion-item>
 
       <ion-item>
-        <ion-input label="Password" labelPlacement="floating" type="password" [(ngModel)]="password" placeholder="********"></ion-input>
+        <ion-input [label]="'auth.password' | t" labelPlacement="floating" type="password" [(ngModel)]="password" placeholder="********"></ion-input>
       </ion-item>
 
       <ion-text color="danger" *ngIf="error">
         <p class="error-text">{{ error }}</p>
       </ion-text>
 
-      <ion-button expand="block" (click)="login()" class="login-btn">
-        Log In
+      <ion-button expand="block" (click)="login()" [disabled]="loading" class="login-btn">
+        {{ (loading ? 'auth.login.checking' : 'auth.login.cta') | t }}
       </ion-button>
 
       <ion-button expand="block" fill="clear" routerLink="/register">
-        Don't have an account? Sign up
+        {{ 'auth.login.noAccount' | t }}
       </ion-button>
     </div>
   </div>

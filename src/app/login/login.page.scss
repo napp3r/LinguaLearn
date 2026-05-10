@@ -11,15 +11,18 @@
   text-align: center;
   margin-bottom: 40px;
 
-  .logo-icon {
-    font-size: 64px;
-    color: var(--ion-color-primary);
+  .logo-image {
+    width: 140px;
+    height: 140px;
+    border-radius: 28px;
+    box-shadow: 0 10px 30px rgba(31, 63, 109, 0.18);
+    display: inline-block;
   }
 
   h1 {
     font-size: 28px;
     font-weight: 700;
-    margin: 8px 0 4px;
+    margin: 16px 0 4px;
   }
 
   p {

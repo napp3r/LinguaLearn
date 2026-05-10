@@ -1,19 +1,27 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>LinguaLearn</ion-title>
+    <ion-title>{{ 'lessons.title' | t }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
+  <!-- Owl greeting with rotating motivational quote -->
+  <div class="owl-greeting">
+    <img src="assets/logo.svg" class="owl-avatar" alt="" />
+    <div class="speech-bubble">
+      <p>{{ quoteKey | t }}</p>
+    </div>
+  </div>
+
   <!-- Stats Bar -->
   <div class="stats-bar" *ngIf="user">
     <div class="stat">
       <ion-icon name="flame-outline" color="warning"></ion-icon>
-      <span>{{ user.streak }} days</span>
+      <span>{{ user.streak }} {{ 'lessons.daysSuffix' | t }}</span>
     </div>
     <div class="stat">
       <ion-icon name="star-outline" color="primary"></ion-icon>
-      <span>{{ user.xp }} XP</span>
+      <span>{{ user.xp }} {{ 'lessons.xpSuffix' | t }}</span>
     </div>
     <div class="stat">
       <ion-icon name="trophy-outline" color="tertiary"></ion-icon>
@@ -25,12 +33,16 @@
   <ion-card class="daily-card" *ngIf="user">
     <ion-card-content>
       <div class="daily-header">
-        <span>Daily Goal</span>
-        <span>{{ user.dailyProgress }}/{{ user.dailyGoal }} XP</span>
+        <span>{{ 'lessons.dailyGoal' | t }}</span>
+        <span>{{ user.dailyProgress }}/{{ user.dailyGoal }} {{ 'lessons.xpSuffix' | t }}</span>
       </div>
       <ion-progress-bar [value]="dailyProgress / 100" color="success"></ion-progress-bar>
     </ion-card-content>
   </ion-card>
+
+  <ion-text color="danger" *ngIf="error">
+    <p>{{ 'lessons.errorLoad' | t }}</p>
+  </ion-text>
 
   <!-- Lessons by Level -->
   <div *ngFor="let level of levels">
@@ -46,7 +58,7 @@
                 button
                 [class.completed]="isCompleted(lesson)">
         <ion-card-header>
-          <ion-card-subtitle>{{ lesson.topic }} &middot; +{{ lesson.xpReward }} XP</ion-card-subtitle>
+          <ion-card-subtitle>{{ lesson.topic }} &middot; {{ 'lessons.xpReward' | t:{ xp: lesson.xpReward } }}</ion-card-subtitle>
           <ion-card-title>{{ lesson.title }}</ion-card-title>
         </ion-card-header>
         <ion-card-content>

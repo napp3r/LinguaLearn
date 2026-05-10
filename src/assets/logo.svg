@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" rx="80" fill="#F5F7FA"/>
+
+  <!-- Ears -->
+  <ellipse cx="185" cy="120" rx="38" ry="90" transform="rotate(-20 185 120)" fill="#6F879F"/>
+  <ellipse cx="327" cy="120" rx="38" ry="90" transform="rotate(20 327 120)" fill="#6F879F"/>
+
+  <ellipse cx="185" cy="120" rx="20" ry="62" transform="rotate(-20 185 120)" fill="#DCE7F2"/>
+  <ellipse cx="327" cy="120" rx="20" ry="62" transform="rotate(20 327 120)" fill="#DCE7F2"/>
+
+  <!-- Head -->
+  <circle cx="256" cy="220" r="120" fill="#8EA3B8"/>
+
+  <!-- Eyes -->
+  <ellipse cx="215" cy="215" rx="24" ry="32" fill="white"/>
+  <ellipse cx="297" cy="215" rx="24" ry="32" fill="white"/>
+
+  <ellipse cx="220" cy="220" rx="10" ry="14" fill="#1F3F6D"/>
+  <ellipse cx="302" cy="220" rx="10" ry="14" fill="#1F3F6D"/>
+
+  <!-- Nose -->
+  <path d="M244 255 Q256 245 268 255 Q256 268 244 255Z" fill="#365A7C"/>
+
+  <!-- Mouth -->
+  <path d="M256 260 Q256 278 242 286" stroke="#5B6F82" stroke-width="4" stroke-linecap="round"/>
+  <path d="M256 260 Q256 278 270 286" stroke="#5B6F82" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Book -->
+  <rect x="140" y="300" width="232" height="120" rx="24" fill="#1F3F6D"/>
+  <line x1="256" y1="300" x2="256" y2="420" stroke="#274C80" stroke-width="8"/>
+
+  <!-- Book top -->
+  <path d="M140 320 Q256 270 372 320" stroke="white" stroke-width="10" fill="none"/>
+
+  <!-- EN text -->
+  <text x="290" y="385" font-family="Arial, sans-serif" font-size="54" font-weight="bold" fill="white">
+    EN
+  </text>
+
+  <!-- Paws -->
+  <circle cx="150" cy="365" r="28" fill="#8EA3B8"/>
+  <circle cx="362" cy="365" r="28" fill="#8EA3B8"/>
+</svg>

@@ -1,9 +1,18 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>{{ 'app.title' | t }}</ion-title>
+    <ion-buttons slot="end">
+      <app-language-toggle [compact]="true"></app-language-toggle>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
 <ion-content class="ion-padding">
   <div class="onboarding-container">
     <div class="header-section">
-      <ion-icon name="school-outline" class="header-icon"></ion-icon>
-      <h2>What's your English level?</h2>
-      <p>We'll personalize your learning experience</p>
+      <img src="assets/logo.svg" class="header-logo" alt="LinguaLearn" />
+      <h2>{{ 'onboarding.title' | t }}</h2>
+      <p>{{ 'onboarding.subtitle' | t }}</p>
     </div>
 
     <div class="levels-list">
@@ -13,17 +22,17 @@
                 button>
         <ion-card-header>
           <ion-card-subtitle>{{ level.code }}</ion-card-subtitle>
-          <ion-card-title>{{ level.name }}</ion-card-title>
+          <ion-card-title>{{ ('onboarding.level.' + level.code + '.name') | t }}</ion-card-title>
         </ion-card-header>
         <ion-card-content>
-          {{ level.description }}
+          {{ ('onboarding.level.' + level.code + '.description') | t }}
         </ion-card-content>
         <ion-icon name="checkmark-circle" class="check-icon" *ngIf="selectedLevel === level.code"></ion-icon>
       </ion-card>
     </div>
 
-    <ion-button expand="block" (click)="continue()" [disabled]="!selectedLevel" class="continue-btn">
-      Continue
+    <ion-button expand="block" (click)="continue()" [disabled]="!selectedLevel || saving" class="continue-btn">
+      {{ (saving ? 'onboarding.saving' : 'onboarding.continue') | t }}
     </ion-button>
   </div>
 </ion-content>

@@ -33,7 +33,7 @@
     <div *ngIf="exercise.type === 'fill_blank' || exercise.type === 'translate'" class="input-area">
       <ion-item>
         <ion-input [(ngModel)]="userInput"
-                   [placeholder]="exercise.type === 'translate' ? 'Type your translation...' : 'Type your answer...'"
+                   [placeholder]="(exercise.type === 'translate' ? 'lesson.placeholder.translate' : 'lesson.placeholder.fillBlank') | t"
                    [disabled]="answered"
                    (keyup.enter)="checkAnswer()">
         </ion-input>
@@ -46,20 +46,20 @@
                   expand="block"
                   (click)="checkAnswer()"
                   [disabled]="(!selectedAnswer && !userInput) || submitting">
-        {{ submitting ? 'Checking…' : 'Check Answer' }}
+        {{ (submitting ? 'lesson.checking' : 'lesson.checkAnswer') | t }}
       </ion-button>
 
       <div *ngIf="answered" class="feedback" [class.correct]="isCorrect" [class.wrong]="!isCorrect">
         <ion-icon [name]="isCorrect ? 'checkmark-circle' : 'close-circle'"></ion-icon>
-        <strong>{{ isCorrect ? 'Correct!' : 'Incorrect' }}</strong>
+        <strong>{{ (isCorrect ? 'lesson.correct' : 'lesson.incorrect') | t }}</strong>
         <p>{{ serverExplanation || exercise.explanation }}</p>
         <p *ngIf="!isCorrect" class="correct-answer">
-          Correct answer: <strong>{{ serverCorrectAnswer || exercise.correctAnswer }}</strong>
+          {{ 'lesson.correctAnswer' | t }} <strong>{{ serverCorrectAnswer || exercise.correctAnswer }}</strong>
         </p>
       </div>
 
       <ion-button *ngIf="answered" expand="block" (click)="next()" color="primary">
-        {{ currentIndex < lesson.exercises.length - 1 ? 'Next' : 'Finish' }}
+        {{ (currentIndex < lesson.exercises.length - 1 ? 'lesson.next' : 'lesson.finish') | t }}
       </ion-button>
     </div>
   </div>
@@ -67,17 +67,17 @@
   <!-- Finish Screen -->
   <div *ngIf="finished" class="finish-screen">
     <ion-icon name="trophy" class="trophy-icon" color="warning"></ion-icon>
-    <h2>Lesson Complete!</h2>
-    <p class="score">{{ correctCount }} / {{ lesson.exercises.length }} correct</p>
-    <p class="xp-earned">+{{ awardedXp }} XP earned</p>
+    <h2>{{ 'lesson.complete' | t }}</h2>
+    <p class="score">{{ 'lesson.scoreFraction' | t:{ correct: correctCount, total: lesson.exercises.length } }}</p>
+    <p class="xp-earned">{{ 'lesson.xpEarned' | t:{ xp: awardedXp } }}</p>
 
     <div *ngIf="newAchievements.length" class="achievements-earned">
       <ion-icon name="medal" color="warning"></ion-icon>
-      <span>New achievement{{ newAchievements.length > 1 ? 's' : '' }}: {{ newAchievements.join(', ') }}</span>
+      <span>{{ 'lesson.newAchievementsLabel' | t }} <ng-container *ngFor="let a of newAchievements; let last = last">{{ ('achievement.' + a) | t }}{{ last ? '' : ', ' }}</ng-container></span>
     </div>
 
     <div class="words-section">
-      <h3>Words Learned</h3>
+      <h3>{{ 'lesson.wordsLearned' | t }}</h3>
       <ion-item *ngFor="let word of lesson.words">
         <ion-label>
           <h3>{{ word.english }}</h3>
@@ -87,11 +87,11 @@
     </div>
 
     <ion-button expand="block" (click)="goBack()" class="back-btn">
-      Back to Lessons
+      {{ 'lesson.backToLessons' | t }}
     </ion-button>
   </div>
 </ion-content>
 
 <ion-content class="ion-padding" *ngIf="loading && !lesson">
-  <p>Loading…</p>
+  <p>{{ 'common.loading' | t }}</p>
 </ion-content>
